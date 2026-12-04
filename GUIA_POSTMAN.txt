@@ -34,7 +34,28 @@ La colección toma los identificadores de las respuestas de creación y
 los guarda en articuloId y segundoId. Si ejecuta las solicitudes a mano,
 envíe primero las dos solicitudes de creación.
 
-3. OPERACIONES Y RESPUESTAS ESPERADAS
+3. CÓMO FUNCIONA LA API
+
+La API recibe solicitudes HTTP y devuelve respuestas JSON. Guarda los
+artículos en la colección articulos de MongoDB. Los comentarios forman
+parte del artículo y se guardan en su campo Comentarios.
+
+Al crear un artículo, la API genera su _id mediante token() y registra
+la Fecha en UTC. También asigna una fecha a cada comentario al guardarlo.
+El _id permanece igual cuando se modifica el cuerpo o se agrega un
+comentario. Para distinguir al autor del artículo del autor del
+comentario se comparan sus nombres sin distinguir mayúsculas y minúsculas.
+
+4. ADMINISTRAR ARTÍCULOS MANUALMENTE EN POSTMAN
+
+Abra una solicitud nueva en Postman. Seleccione el método HTTP, escriba
+la URL y pulse Send. Ante cada ruta escriba http://127.0.0.1:5000.
+Por ejemplo, para consultar todos los artículos use:
+
+    GET http://127.0.0.1:5000/articulos
+
+En POST y PATCH seleccione Body > raw > JSON. En GET y DELETE puede
+dejar el cuerpo vacío. Revise el código HTTP junto a la respuesta.
 
 GET /acerca-de                                    200
     Muestra el nombre del estudiante y el curso.
@@ -70,10 +91,12 @@ DELETE /articulos/{{articuloId}}                   204
     el mismo identificador devuelve 404.
 
 Para pruebas manuales, sustituya {{articuloId}} por el valor _id que
-obtuvo al crear un artículo. Envíe los cuerpos con Content-Type:
-application/json.
+obtuvo al crear un artículo. Copie solo el valor, sin comillas ni llaves.
+Conserve ese identificador durante todo el ejercicio. La secuencia
+sugerida es crear, consultar, modificar, comentar, volver a consultar y,
+cuando termine de revisar el artículo, eliminarlo.
 
-4. SI UNA PRUEBA FALLA
+5. SI UNA PRUEBA FALLA
 
 - Sin conexión a la API: compruebe que Flask esté ejecutándose y que
   baseUrl coincida con la dirección que muestra la terminal.
