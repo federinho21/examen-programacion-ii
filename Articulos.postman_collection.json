@@ -1,0 +1,353 @@
+{
+  "info": {
+    "name": "ITI-321 · API de artículos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "articuloId",
+      "value": ""
+    },
+    {
+      "key": "segundoId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Adecuación",
+      "item": [
+        {
+          "name": "Acerca de",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/acerca-de"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Crear artículos",
+      "item": [
+        {
+          "name": "Crear primer artículo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/articulos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Titulo\": \"Artículo de demostración\",\n  \"Descripcion\": \"Prueba de Postman\",\n  \"Cuerpo\": \"Contenido inicial\",\n  \"Autor\": \"Ana\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const articulo = pm.response.json();",
+                  "pm.collectionVariables.set(\"articuloId\", articulo._id);",
+                  "pm.test(\"Comentarios inicialmente vacíos\", () => pm.expect(articulo.Comentarios).to.eql([]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear segundo artículo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/articulos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Titulo\": \"Segundo artículo\",\n  \"Descripcion\": \"Prueba de Postman\",\n  \"Cuerpo\": \"Contenido inicial\",\n  \"Autor\": \"Ana\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"segundoId\", pm.response.json()._id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Consultar artículos",
+      "item": [
+        {
+          "name": "Listar por fecha",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/articulos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const articulos = pm.response.json();",
+                  "pm.test(\"Fechas en orden descendente\", () => pm.expect(articulos.every((a, i) => i === 0 || Date.parse(articulos[i - 1].Fecha) >= Date.parse(a.Fecha))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar primer artículo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/articulos/{{articuloId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Identificador solicitado\", () => pm.expect(pm.response.json()._id).to.eql(pm.collectionVariables.get(\"articuloId\")));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Modificar cuerpo",
+      "item": [
+        {
+          "name": "Actualizar cuerpo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/articulos/{{articuloId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Cuerpo\": \"Contenido actualizado\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar cuerpo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/articulos/{{articuloId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Cuerpo actualizado\", () => pm.expect(pm.response.json().Cuerpo).to.eql(\"Contenido actualizado\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Agregar comentarios",
+      "item": [
+        {
+          "name": "Rechazar comentario del autor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/articulos/{{articuloId}}/comentarios",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Autor\": \"ana\",\n  \"Comentario\": \"Comentario propio\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Agregar comentario de otro autor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/articulos/{{articuloId}}/comentarios",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Autor\": \"Luis\",\n  \"Comentario\": \"Buen artículo\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar comentario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/articulos/{{articuloId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Comentario guardado\", () => pm.expect(pm.response.json().Comentarios.map(c => c.Comentario)).to.eql([\"Buen artículo\"]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Eliminar artículos",
+      "item": [
+        {
+          "name": "Eliminar primero",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/articulos/{{articuloId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar eliminación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/articulos/{{articuloId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar segundo",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/articulos/{{segundoId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
