@@ -37,12 +37,13 @@ def serializar_articulo(articulo):
 
 def crear_app(articulos=None):
     app = Flask(__name__)
+    nombre_base = os.environ.get("MONGO_DB", "examen_articulos")
     if articulos is None:
         cliente = MongoClient(
             os.environ.get("MONGO_URI", "mongodb://localhost:27017"),
             serverSelectionTimeoutMS=3000,
         )
-        articulos = cliente[os.environ.get("MONGO_DB", "examen_articulos")].articulos
+        articulos = cliente[nombre_base].articulos
 
     @app.errorhandler(PyMongoError)
     def error_mongodb(error):
@@ -51,11 +52,18 @@ def crear_app(articulos=None):
 
     @app.get("/acerca-de")
     def acerca_de():
-        integrantes = os.environ.get("INTEGRANTES", "Federick Ismael Umaña Gutierrez").split(",")
+        nombres = os.environ.get("INTEGRANTES", "Federick Ismael Umaña Gutierrez")
+        integrantes = [nombre.strip() for nombre in nombres.split(",") if nombre.strip()]
         return jsonify(
             proyecto="API de artículos",
             curso="ITI-321 – Programación II",
-            integrantes=[nombre.strip() for nombre in integrantes if nombre.strip()],
+            descripcion="API REST para administrar artículos y comentarios.",
+            desarrollada_por=", ".join(integrantes),
+            integrantes=integrantes,
+            version="1.0.0",
+            lenguaje="Python",
+            framework="Flask",
+            base_de_datos={"motor": "MongoDB", "nombre": nombre_base, "coleccion": "articulos"},
         )
 
     @app.post("/articulos")

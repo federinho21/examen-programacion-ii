@@ -58,7 +58,8 @@ En POST y PATCH seleccione Body > raw > JSON. En GET y DELETE puede
 dejar el cuerpo vacío. Revise el código HTTP junto a la respuesta.
 
 GET /acerca-de                                    200
-    Muestra el nombre del estudiante y el curso.
+    Muestra quién desarrolló la API, el curso, la versión, el lenguaje,
+    el framework y el motor, nombre y colección de la base de datos.
 
 POST /articulos                                   201
     En Body > raw > JSON, envíe por ejemplo:
