@@ -1,0 +1,83 @@
+GUÍA DE PRUEBAS EN POSTMAN
+ITI-321 Programación II | API de artículos
+Estudiante: Federick Ismael Umaña Gutierrez
+
+1. INICIAR LA API
+
+Descargue o clone el repositorio:
+https://github.com/federinho21/examen-programacion-ii
+
+Necesita Python, MongoDB y Postman. Inicie MongoDB antes de ejecutar
+la API. En PowerShell, desde la carpeta del proyecto, ejecute:
+
+    python -m venv .venv
+    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+    $env:MONGO_URI = 'mongodb://localhost:27017'
+    $env:MONGO_DB = 'examen_articulos'
+    .\.venv\Scripts\python.exe -m flask --app 'app:crear_app' run
+
+Si su instancia de MongoDB usa otra dirección, cambie MONGO_URI.
+Mantenga abierta la terminal mientras realiza las pruebas.
+La consola de Flask debe mostrar http://127.0.0.1:5000.
+
+2. IMPORTAR Y EJECUTAR LA COLECCIÓN
+
+1) En Postman, seleccione Import y abra Articulos.postman_collection.json.
+2) Seleccione la colección “ITI-321 · API de artículos”. En Variables,
+   compruebe que baseUrl tenga el valor http://127.0.0.1:5000.
+3) Presione Run collection y ejecute las 13 solicitudes en el orden de
+   la colección. Use una sola iteración.
+4) Compruebe que las pruebas aparezcan como aprobadas. Al finalizar se
+   eliminan los dos artículos que la colección creó para la demostración.
+
+La colección toma los identificadores de las respuestas de creación y
+los guarda en articuloId y segundoId. Si ejecuta las solicitudes a mano,
+envíe primero las dos solicitudes de creación.
+
+3. OPERACIONES Y RESPUESTAS ESPERADAS
+
+GET /acerca-de                                    200
+    Muestra el nombre del estudiante y el curso.
+
+POST /articulos                                   201
+    En Body > raw > JSON, envíe por ejemplo:
+    {
+      "Titulo": "Artículo de prueba",
+      "Descripcion": "Ejemplo de la API",
+      "Cuerpo": "Contenido inicial",
+      "Autor": "Ana"
+    }
+    La respuesta incluye _id, Fecha en UTC y Comentarios como [].
+
+GET /articulos                                    200
+    Devuelve los artículos ordenados del más reciente al más antiguo.
+
+GET /articulos/{{articuloId}}                      200
+    Devuelve el artículo con el identificador solicitado.
+
+PATCH /articulos/{{articuloId}}                    204
+    Envíe {"Cuerpo":"Contenido actualizado"}.
+    La respuesta es vacía. Use GET con el mismo identificador para
+    comprobar que cambió el cuerpo y que los demás campos se conservan.
+
+POST /articulos/{{articuloId}}/comentarios         201
+    Envíe {"Comentario":"Buen artículo","Autor":"Luis"}.
+    Consulte el artículo para verificar que el comentario quedó guardado.
+    Si envía el comentario como Ana, autora del artículo, recibe 400.
+
+DELETE /articulos/{{articuloId}}                   204
+    Elimina el artículo y sus comentarios. Una consulta posterior con
+    el mismo identificador devuelve 404.
+
+Para pruebas manuales, sustituya {{articuloId}} por el valor _id que
+obtuvo al crear un artículo. Envíe los cuerpos con Content-Type:
+application/json.
+
+4. SI UNA PRUEBA FALLA
+
+- Sin conexión a la API: compruebe que Flask esté ejecutándose y que
+  baseUrl coincida con la dirección que muestra la terminal.
+- Respuesta 503: compruebe que MongoDB esté iniciado y revise MONGO_URI.
+- Respuesta 404: compruebe el identificador y el orden de las pruebas.
+- Respuesta 400: revise el JSON, los campos obligatorios y el autor
+  del comentario.
